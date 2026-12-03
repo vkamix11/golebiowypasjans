@@ -8,7 +8,7 @@
 :root{--w:min(12vw,86px);--h:calc(var(--w)*1.42);--g:min(1.4vw,10px);--mbg:#fffdf6;--mtx:#222;--mbd:#d8d2bd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mbg:#26302b;--mtx:#f1f1e8;--mbd:#44514a}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 15%,#23805a,#124432 75%) fixed;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{overscroll-behavior:none;margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 15%,#23805a,#124432 75%);background-color:#124432;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{max-width:760px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 8px}
 .stats{display:flex;gap:14px;font-size:12px;opacity:.95}.stats b{display:block;font-size:17px}
 .btns{display:flex;gap:6px}
@@ -19,7 +19,7 @@ button:hover{background:#ffe9a8}button:active{transform:scale(.95)}
 .cell{position:relative;width:var(--w);height:var(--h)}
 .slot{position:absolute;inset:0;border:2px dashed rgba(255,255,255,.3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w)*.45);color:rgba(255,255,255,.3);transition:.2s}
 .slot.ok{border:2px solid #ffd23f;background:rgba(255,210,63,.18);color:#ffd23f}
-.card{position:absolute;left:0;top:0;width:var(--w);height:var(--h);border-radius:8px;background:#fffef8;border:1px solid #9a9a8a;box-shadow:var(--pile,0 0 0 transparent),0 1px 3px rgba(0,0,0,.45);overflow:hidden;color:#1b1b24;cursor:grab;transition:box-shadow .2s}
+.card{position:absolute;left:0;top:0;width:var(--w);height:var(--h);border-radius:8px;background:#fffef8;border:1px solid #9a9a8a;box-shadow:var(--pile,0 0 0 transparent),0 1px 3px rgba(0,0,0,.45);overflow:hidden;color:#1b1b24;cursor:grab}
 .card.red{color:#c0182b}
 .cn{position:absolute;left:6%;top:3%;display:flex;align-items:center;gap:1px;font-weight:700;font-size:calc(var(--w)*.25);line-height:1}
 .cn i{font-style:normal;font-size:calc(var(--w)*.23)}
@@ -28,12 +28,12 @@ button:hover{background:#ffe9a8}button:active{transform:scale(.95)}
 .lbl.nm{font-size:calc(var(--w)*.125);letter-spacing:.2px}
 .card.face{background:linear-gradient(160deg,#fffdf0,#f0e3b8);border:2px solid #c9a227}
 .card.back{background:repeating-linear-gradient(45deg,#2b4d9e 0 5px,#233f84 5px 10px);border:2px solid #fff;cursor:pointer}
-.card.back .pig{opacity:.55;filter:brightness(2.2) saturate(0)}
+.card.back .pig{opacity:.4}
 .card.sel{box-shadow:0 0 0 3px #ffd23f,0 6px 16px rgba(0,0,0,.5)}
-.card.ok{box-shadow:0 0 0 3px #ffd23f,0 0 16px #ffd23f;animation:pulse 1s ease-in-out infinite alternate}
+.card.ok{box-shadow:0 0 0 3px #ffd23f,0 0 12px #ffd23f}
 @keyframes pulse{to{box-shadow:0 0 0 3px #fff2b0,0 0 4px #ffd23f}}
-.card.drag{z-index:3000!important;pointer-events:none;transition:none;box-shadow:0 12px 26px rgba(0,0,0,.55)}
-#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:1000;padding:14px;opacity:0;pointer-events:none;transition:opacity .25s}
+.card.drag{will-change:transform;z-index:3000!important;pointer-events:none;transition:none;box-shadow:0 5px 10px rgba(0,0,0,.45)}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:14px;opacity:0;pointer-events:none;transition:opacity .25s}
 #ov.on{opacity:1;pointer-events:auto}
 .modal{background:var(--mbg);color:var(--mtx);border:1px solid var(--mbd);border-radius:16px;padding:20px;max-width:470px;width:100%;max-height:88vh;overflow:auto;transform:translateY(14px) scale(.97);transition:transform .25s}
 #ov.on .modal{transform:none}
@@ -72,7 +72,7 @@ button:hover{background:#ffe9a8}button:active{transform:scale(.95)}
 const SU=[{c:'\u2660\uFE0E',r:0},{c:'\u2665\uFE0E',r:1},{c:'\u2666\uFE0E',r:1},{c:'\u2663\uFE0E',r:0}];
 const LB=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const FN={1:'As',11:'Jopek Gołąb',12:'Dama Gołąb',13:'Król Gołąb'};
-let hard=false,G=null,sel=null,hist=[],draw=3,running=false,secs=0,started=false,modalOpen=false,P=null;
+const EL={};let hard=false,G=null,sel=null,hist=[],draw=3,running=false,secs=0,started=false,modalOpen=false,P=null;
 const $=id=>document.getElementById(id);
 const topOf=a=>a[a.length-1];
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -190,13 +190,13 @@ function acc(r){
  return'';
 }
 function cardEl(c,z,i,k,css){
- const e=document.createElement('div');e.className='card';
- e.dataset.z=z;e.dataset.i=i;e.dataset.k=k;e.dataset.id=c.s*20+c.r;e.dataset.up=c.up?1:0;
+ const id=c.s*20+c.r;let e=EL[id];if(!e)e=EL[id]=document.createElement('div');e.getAnimations().forEach(a=>a.cancel());e.className='card';e.removeAttribute('style');
+ e.dataset.z=z;e.dataset.i=i;e.dataset.k=k;e.dataset.id=id;e.dataset.up=c.up?1:0;
  Object.assign(e.style,css);
- if(!c.up){e.classList.add('back');e.innerHTML='<svg class="pig" viewBox="0 0 100 100"><use href="#pg"/></svg>';return e}
+ if(!c.up){e.classList.add('back');if(e._up!==0){e.innerHTML='<svg class="pig" viewBox="0 0 100 100"><use href="#pg"/></svg>';e._up=0}return e}
  const su=SU[c.s];if(su.r)e.classList.add('red');if(c.r>10)e.classList.add('face');
- e.innerHTML=`<div class="cn">${LB[c.r]}<i>${su.c}</i></div><svg class="pig" viewBox="0 0 100 100"><use href="#pg${c.s}"/>${acc(c.r)}</svg>`+
-  (c.r>10?`<div class="lbl nm">${FN[c.r]}</div>`:`<div class="lbl">${su.c}</div>`);
+ if(e._up!==1){e._up=1;e.innerHTML=`<div class="cn">${LB[c.r]}<i>${su.c}</i></div><svg class="pig" viewBox="0 0 100 100"><use href="#pg${c.s}"/>${acc(c.r)}</svg>`+
+  (c.r>10?`<div class="lbl nm">${FN[c.r]}</div>`:`<div class="lbl">${su.c}</div>`)}
  if(sel&&sel.z===z&&sel.i===i&&(z==='tab'?k>=sel.k:k===sel.k))e.classList.add('sel');
  return e;
 }
@@ -213,11 +213,12 @@ function render(deal,fromStock){
  const st=cell('stock',0,G.stock.length?'':'\u21BB');
  if(G.stock.length){const se=cardEl(topOf(G.stock),'stock',0,-1,{});pile(se,G.stock.length-1,['#eef1fb','#8d9ac4']);st.appendChild(se)}
  top.appendChild(st);
- const w=cell('waste',0,'');const show=draw===3?G.waste.slice(-3):G.waste.slice(-1);
- show.forEach((c,j)=>{const idx=G.waste.length-show.length+j;const e=cardEl(c,'waste',0,idx,{left:`calc(var(--w)*${j*0.26})`,zIndex:j+10});
+ const w=cell('waste',0,'');const show=draw===3?G.waste.slice(-3):G.waste.slice(-2);
+ show.forEach((c,j)=>{const idx=G.waste.length-show.length+j;const e=cardEl(c,'waste',0,idx,{left:`calc(var(--w)*${draw===3?j*0.26:0})`,zIndex:j+10});
   if(idx!==G.waste.length-1)e.style.pointerEvents='none';if(j===0)pile(e,G.waste.length-show.length,['#e9e6d6','#c4c1ae']);w.appendChild(e)});
  top.appendChild(w);top.appendChild(document.createElement('div'));
  for(let f=0;f<4;f++){const fc=cell('found',f,SU[f].c);const p=G.found[f];
+  if(p.length>1){const b=cardEl(p[p.length-2],'found',f,p.length-2,{});b.style.pointerEvents='none';fc.appendChild(b)}
   if(p.length)fc.appendChild(cardEl(topOf(p),'found',f,p.length-1,{}));top.appendChild(fc)}
  T.appendChild(top);
  const row=document.createElement('div');row.className='row';
@@ -239,8 +240,9 @@ function render(deal,fromStock){
    a.onfinish=()=>g.remove();
   }else setTimeout(()=>g.remove(),950*spd);
  });
- T.querySelectorAll('.card[data-id]').forEach(e=>{
-  let p=prev[e.dataset.id],delay=0;const r=e.getBoundingClientRect();
+ const cards=[...T.querySelectorAll('.card[data-id]')];const rects=cards.map(e=>e.getBoundingClientRect());
+ cards.forEach((e,ci)=>{
+  let p=prev[e.dataset.id],delay=0;const r=rects[ci];
   if(!p&&deal){if(e.dataset.z==='stock')return;p={x:sr.left,y:sr.top,up:false};delay=260+(n++)*28}
   else if(!p&&fromStock===true&&e.dataset.z==='waste'){p={x:sr.left,y:sr.top,up:false};delay=(++n)*120*spd}
   else if(!p&&fromStock==='recycle'&&e.dataset.z==='stock'){e.animate([{opacity:0},{opacity:1}],{duration:260,delay:450,fill:'backwards'});return}
@@ -266,7 +268,7 @@ const TB=$('table');
 TB.addEventListener('pointerdown',e=>{
  if(!G||modalOpen||(e.pointerType==='mouse'&&e.button!==0))return;
  const t=e.target.closest('[data-z]');if(!t)return;
- P={z:t.dataset.z,i:+t.dataset.i,k:+t.dataset.k,x:e.clientX,y:e.clientY,drag:false,els:[],card:t.classList.contains('card')};
+ P={z:t.dataset.z,i:+t.dataset.i,k:+t.dataset.k,x:e.clientX,y:e.clientY,drag:false,els:[],card:t.classList.contains('card')};try{TB.setPointerCapture(e.pointerId)}catch(_){}
 });
 function canDrag(p){
  if(G.won||!p.card)return false;
@@ -276,25 +278,32 @@ function canDrag(p){
  return false;
 }
 window.addEventListener('pointermove',e=>{
- if(!P)return;const dx=e.clientX-P.x,dy=e.clientY-P.y;
+ if(!P)return;const cx=Math.min(Math.max(e.clientX,0),innerWidth),cy=Math.min(Math.max(e.clientY,0),innerHeight),dx=cx-P.x,dy=cy-P.y;
  if(!P.drag){
   if(Math.hypot(dx,dy)<9||!canDrag(P))return;
   P.drag=true;sel={z:P.z,i:P.i,k:P.k};
   P.els=[...document.querySelectorAll(`.card[data-z="${P.z}"][data-i="${P.i}"]`)].filter(el=>+el.dataset.k>=P.k);
-  P.els.forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.classList.add('drag')});
+  P.els.forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
+  const rs=P.els.map(el=>el.getBoundingClientRect());
+  const L=document.createElement('div');L.id='dl';L.style.cssText=`position:fixed;left:${rs[0].left}px;top:${rs[0].top}px;width:0;height:0;z-index:3000;pointer-events:none;will-change:transform`;
+  P.els.forEach((el,ii)=>{el.classList.add('drag');el.style.left=(rs[ii].left-rs[0].left)+'px';el.style.top=(rs[ii].top-rs[0].top)+'px';L.appendChild(el)});
+  document.body.appendChild(L);P.layer=L;
   markDests(sel);
  }
- P.els.forEach(el=>el.style.transform=`translate(${dx}px,${dy}px) scale(1.05)`);
+ const pp=P;pp.dx=dx;pp.dy=dy;
+ if(!pp.raf)pp.raf=requestAnimationFrame(()=>{pp.raf=0;if(pp.done)return;pp.layer.style.transform=`translate3d(${pp.dx}px,${pp.dy}px,0)`});
 });
 window.addEventListener('pointerup',e=>{
- if(!P)return;const p=P;P=null;
+ if(!P)return;const p=P;P=null;p.done=true;
  if(!p.drag){tap(p.z,p.i,p.k);return}
  const el=document.elementFromPoint(e.clientX,e.clientY);const t=el&&el.closest('[data-z]');
  const s={z:p.z,i:p.i,k:p.k};
  const dst=t&&(t.dataset.z==='tab'||t.dataset.z==='found')?{z:t.dataset.z,i:+t.dataset.i}:null;
  if(!dst||!tryMove(s,dst)){sel=null;render()}
+ if(p.layer)p.layer.remove();
 });
-window.addEventListener('pointercancel',()=>{if(P&&P.drag){sel=null;render()}P=null});
+window.addEventListener('pointercancel',()=>{if(P){P.done=true;if(P.drag){sel=null;render();if(P.layer)P.layer.remove()}}P=null});
+document.addEventListener('touchmove',e=>{if(P&&P.drag)e.preventDefault()},{passive:false});
 
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)}
 function openModal(h){$('modal').innerHTML=h;$('ov').classList.add('on');modalOpen=true}
