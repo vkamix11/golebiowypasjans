@@ -7,6 +7,7 @@
 <style>
 :root{--w:min(12vw,86px);--h:calc(var(--w)*1.42);--g:min(1.4vw,10px);--mbg:#fffdf6;--mtx:#222;--mbd:#d8d2bd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mbg:#26302b;--mtx:#f1f1e8;--mbd:#44514a}}
+@media (min-width:900px){:root{--w:max(86px,min(9.5vw,16vh,150px));--g:12px}body header{max-width:calc(7*var(--w) + 6*var(--g))}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{overscroll-behavior:none;margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 15%,#23805a,#124432 75%);background-color:#124432;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{max-width:760px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 8px}
@@ -14,8 +15,9 @@ header{max-width:760px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-ite
 .btns{display:flex;gap:6px}
 button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:8px 11px;background:#fff;color:#14402d;font-weight:600;font-size:13px;transition:transform .12s,background .2s}
 button:hover{background:#ffe9a8}button:active{transform:scale(.95)}
-#table{width:calc(7*var(--w) + 6*var(--g));margin:6px auto 70px;user-select:none;-webkit-user-select:none;touch-action:none}
-.row{display:grid;grid-template-columns:repeat(7,var(--w));gap:var(--g);margin-bottom:calc(var(--w)*.28)}
+#table{width:calc(7*var(--w) + 6*var(--g));margin:4px auto 24px;user-select:none;-webkit-user-select:none;touch-action:none}
+.row{display:grid;grid-template-columns:repeat(7,var(--w));gap:var(--g);margin-bottom:calc(var(--w)*.24)}
+.row:last-child{margin-bottom:0}
 .cell{position:relative;width:var(--w);height:var(--h)}
 .slot{position:absolute;inset:0;border:2px dashed rgba(255,255,255,.3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w)*.45);color:rgba(255,255,255,.3);transition:.2s}
 .slot.ok{border:2px solid #ffd23f;background:rgba(255,210,63,.18);color:#ffd23f}
@@ -222,9 +224,9 @@ function render(deal,fromStock){
   if(p.length)fc.appendChild(cardEl(topOf(p),'found',f,p.length-1,{}));top.appendChild(fc)}
  T.appendChild(top);
  const row=document.createElement('div');row.className='row';
- for(let i=0;i<7;i++){const col=cell('tab',i,'');let y=0;
-  G.tab[i].forEach((c,k)=>{col.appendChild(cardEl(c,'tab',i,k,{top:`calc(var(--w)*${y})`,zIndex:k+1}));y+=c.up?0.44:0.2});
-  col.style.height=`calc(var(--w)*${y} + var(--h))`;row.appendChild(col)}
+ for(let i=0;i<7;i++){const col=cell('tab',i,'');let y=0,ly=0;
+  G.tab[i].forEach((c,k)=>{col.appendChild(cardEl(c,'tab',i,k,{top:`calc(var(--w)*${y})`,zIndex:k+1}));ly=y;y+=c.up?0.44:0.2});
+  col.style.height=`calc(var(--w)*${ly} + var(--h))`;row.appendChild(col)}
  T.appendChild(row);
  $('sc').textContent=G.score;$('mv').textContent=G.moves;$('tm').textContent=fmt(secs);
  if(sel&&!G.won)markDests(sel);
